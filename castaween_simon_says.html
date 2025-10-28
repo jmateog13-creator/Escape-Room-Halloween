@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simon Diu 'Castaween' Rítmic</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Colors base */
+            --color-castanya: #8B4513; /* Marró fosc */
+            --color-panellet: #FFD700; /* Or/Groc pinyons */
+            --color-carabassa: #FF8C00; /* Taronja carbassa */
+            --color-fantasmet: #9370DB; /* Lila fosc */
+
+            /* Colors actius/il·luminats */
+            --color-castanya-active: #A0522D; /* Un marró una mica més clar */
+            --color-panellet-active: #FFFF66; /* Un groc més brillant */
+            --color-carabassa-active: #FFA500; /* Un taronja més brillant */
+            --color-fantasmet-active: #ADD8E6; /* Un blau clar per contrast */
+
+            --bg-dark: #1f2937; /* Fons general */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+        }
+
+        .game-button {
+            transition: all 0.15s ease-in-out; /* Transició més ràpida pel canvi de color */
+            box-shadow: 0 8px 0 var(--bg-dark);
+            transform: translateY(0);
+        }
+
+        .game-button:active {
+            box-shadow: 0 3px 0 var(--bg-dark);
+            transform: translateY(5px);
+        }
+
+        /* Classes base de colors */
+        .castanya { background-color: var(--color-castanya); }
+        .panellet { background-color: var(--color-panellet); }
+        .carabassa { background-color: var(--color-carabassa); }
+        .fantasmet { background-color: var(--color-fantasmet); }
+
+        /* Classes de colors quan el botó està actiu/il·luminat */
+        .castanya.active {
+            background-color: var(--color-castanya-active);
+            box-shadow: 0 0 40px var(--color-castanya-active);
+        }
+        .panellet.active {
+            background-color: var(--color-panellet-active);
+            box-shadow: 0 0 40px var(--color-panellet-active);
+        }
+        .carabassa.active {
+            background-color: var(--color-carabassa-active);
+            box-shadow: 0 0 40px var(--color-carabassa-active);
+        }
+        .fantasmet.active {
+            background-color: var(--color-fantasmet-active);
+            box-shadow: 0 0 40px var(--color-fantasmet-active);
+        }
+
+        /* Animació de flash per la pulsació */
+        .flash {
+            animation: flash-animation 0.15s ease-in-out;
+        }
+
+        @keyframes flash-animation {
+            0% { opacity: 0.8; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.05); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="app" class="bg-gray-800 p-6 sm:p-10 rounded-2xl shadow-2xl w-full max-w-lg text-white">
+        
+        <!-- PANTALLA D'INTRODUCCIÓ I INSTRUCCIONS -->
+        <div id="intro-screen" class="text-center p-4">
+            <h1 class="text-4xl font-extrabold mb-4 text-orange-400">Poció 'Castaween' Rítmica</h1>
+            <p class="text-lg text-gray-300 mb-6">Ajuda la Bruixa a fer la poció màgica recordant els ingredients!</p>
+
+            <div class="bg-gray-700 p-5 rounded-xl text-left border-2 border-orange-500">
+                <h2 class="text-2xl font-bold mb-3 text-white">Com Jugar:</h2>
+                <ol class="list-decimal list-inside space-y-2 text-gray-200">
+                    <li><span class="font-bold text-yellow-300">Observa i Escolta:</span> El joc mostrarà una seqüència de símbols que s'il·luminen i fan un so.</li>
+                    <li><span class="font-bold text-yellow-300">Memoritza el Ritme:</span> Cada símbol té un so diferent. Fixa't en quin <span class="font-bold text-orange-400">ingredient</span> sona:
+                        <ul class="list-disc list-inside ml-4 text-sm mt-1">
+                            <li>🌰 <span class="font-bold text-yellow-300">Castanya:</span> So curt i sec.</li>
+                            <li>🥧 <span class="font-bold text-yellow-300">Panellet:</span> Dos sons molt ràpids.</li>
+                            <li>🎃 <span class="font-bold text-yellow-300">Carabassa:</span> So llarg i greu.</li>
+                            <li>👻 <span class="font-bold text-yellow-300">Fantasmet:</span> So agut.</li>
+                        </ul>
+                    </li>
+                    <li><span class="font-bold text-yellow-300">Reprodueix:</span> Clica els botons exactament en el mateix ordre.</li>
+                    <li><span class="font-bold text-yellow-300">Objectiu:</span> Supera <span class="font-bold text-orange-400">10 nivells</span> sense errors per obtenir el Codi Secret!</li>
+                </ol>
+            </div>
+
+            <button id="intro-start-btn" class="w-full mt-8 bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 rounded-xl shadow-lg transition duration-200" onclick="startGame()">Començar el Repte</button>
+        </div>
+
+        <!-- PANTALLA DEL JOC PRINCIPAL (INICIALMENT OCULTA) -->
+        <div id="game-screen" class="hidden">
+            <!-- Títol i Estat -->
+            <h1 class="text-3xl font-bold text-center mb-2 text-orange-400">Simon Diu 'Castaween'</h1>
+            <p class="text-center mb-6 text-gray-300">Reprodueix la seqüència rítmica de la poció màgica!</p>
+
+            <div id="game-status" class="text-center text-xl font-bold mb-6 h-8 flex items-center justify-center">
+                Nivell 1
+            </div>
+
+            <!-- Tauler del Joc (Botons) -->
+            <div class="grid grid-cols-2 gap-4 aspect-square">
+                <button id="btn-0" class="game-button castanya rounded-tl-3xl text-6xl flex items-center justify-center p-4" onclick="handleInput(0)">🌰</button>
+                <button id="btn-1" class="game-button panellet rounded-tr-3xl text-6xl flex items-center justify-center p-4" onclick="handleInput(1)">🥧</button>
+                <button id="btn-2" class="game-button carabassa rounded-bl-3xl text-6xl flex items-center justify-center p-4" onclick="handleInput(2)">🎃</button>
+                <button id="btn-3" class="game-button fantasmet rounded-br-3xl text-6xl flex items-center justify-center p-4" onclick="handleInput(3)">👻</button>
+            </div>
+
+            <!-- Missatges del Joc / Codi Secret -->
+            <div id="message-box" class="mt-8 text-center min-h-16 flex flex-col justify-center bg-gray-700 p-4 rounded-xl">
+                <p id="game-message" class="text-sm text-gray-300">Comença el joc!</p>
+                <p id="code-status" class="text-lg font-mono mt-2 hidden text-green-400">Codi Secret Part: [O]</p>
+            </div>
+
+            <!-- Controls (Botons de Joc) -->
+            <div class="w-full mt-6 space-y-3">
+                <button id="repeat-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-lg transition duration-200 hidden" onclick="repeatSequence()">Repeteix Seqüència</button>
+                <button id="start-btn" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl shadow-lg transition duration-200" onclick="startGame()">Reiniciar Joc</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Script Imports (Mandatory) --><script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Setup (Mandatory Variables)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : { /* mock config */ };
+
+        let app, db, auth;
+
+        window.onload = async () => {
+            try {
+                // Initialize Firebase
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                setLogLevel('Debug'); // Enable Firebase logs
+
+                // Sign In (using custom token if available, otherwise anonymously)
+                if (typeof __initial_auth_token !== 'undefined') {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                console.log("Firebase inicialitzat i autenticat.");
+                // Note: The game logic does not require Firestore, but the setup is mandatory.
+
+            } catch (error) {
+                console.error("Error durant la inicialització de Firebase:", error);
+            }
+        };
+    </script>
+
+    <!-- Game Logic --><script>
+        // --- Game State Variables ---
+        let audioContext;
+        let sequence = [];
+        let playerInput = [];
+        let level = 1;
+        let isPlaying = false;
+        let canClick = false;
+        let score = 0; // Puntuació per desbloquejar el codi (1 punt per nivell superat)
+        const BUTTON_COUNT = 4;
+        const SPEED_INCREMENT = 0; 
+        const REPEAT_BUTTON_DELAY = 1500; // Temps d'espera després de la reproducció per clicar.
+        const VICTORY_SCORE = 10; // *** AUMENTAT A 10 NIVELLS ***
+        const SECRET_LETTER = "O"; // *** LLETRA SECRETA ACTUALITZADA A "O" ***
+
+        const buttons = [
+            { id: 'btn-0', emoji: '🌰', name: 'Castanya', class: 'castanya' },
+            { id: 'btn-1', emoji: '🥧', name: 'Panellet', class: 'panellet' },
+            { id: 'btn-2', emoji: '🎃', name: 'Carabassa', class: 'carabassa' },
+            { id: 'btn-3', emoji: '👻', name: 'Fantasmet', class: 'fantasmet' }
+        ];
+
+        const gameStatusEl = document.getElementById('game-status');
+        const gameMessageEl = document.getElementById('game-message');
+        const codeStatusEl = document.getElementById('code-status');
+        const startBtnEl = document.getElementById('start-btn');
+        const repeatBtnEl = document.getElementById('repeat-btn'); // Nou botó
+        const introScreenEl = document.getElementById('intro-screen');
+        const gameScreenEl = document.getElementById('game-screen');
+
+
+        // --- Audio Generation ---
+        function initializeAudioContext() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // Generates a simple tone using OscillatorNode
+        function playTone(freq, duration, type = 'sine', delay = 0) {
+            if (!audioContext) return;
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.type = type;
+            oscillator.frequency.setValueAtTime(freq, audioContext.currentTime + delay);
+            gainNode.gain.setValueAtTime(1, audioContext.currentTime + delay);
+
+            // Fade out
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + delay + (duration / 1000));
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            oscillator.start(audioContext.currentTime + delay);
+            oscillator.stop(audioContext.currentTime + delay + (duration / 1000));
+        }
+
+        function playSymbolSound(index) {
+            initializeAudioContext();
+            const now = audioContext.currentTime;
+
+            switch (index) {
+                case 0: // Castanya (Curt i sec)
+                    playTone(200, 100, 'square');
+                    break;
+                case 1: // Panellet (Dos cops ràpids)
+                    playTone(440, 50, 'triangle', 0);
+                    playTone(440, 50, 'triangle', 0.10); // 100ms després
+                    break;
+                case 2: // Carabassa (Llarg i greu)
+                    playTone(150, 400, 'sawtooth');
+                    break;
+                case 3: // Fantasmet (Agut)
+                    playTone(880, 150, 'sine');
+                    break;
+            }
+        }
+
+        // --- Game Flow ---
+
+        function startGame() {
+            // TRANSICIÓ: Ocultar introducció i mostrar joc
+            introScreenEl.classList.add('hidden');
+            gameScreenEl.classList.remove('hidden');
+            
+            // Si estem reiniciant després d'acabar/perdre, canviem el text del botó.
+            startBtnEl.textContent = 'Jugant...';
+            
+            if (isPlaying) return;
+            score = 0;
+            level = 1;
+            sequence = [];
+            playerInput = [];
+            codeStatusEl.classList.add('hidden');
+            startBtnEl.disabled = true;
+            repeatBtnEl.classList.add('hidden'); // Ocultar
+            gameMessageEl.textContent = 'Recorda la poció!';
+            nextLevel();
+        }
+
+        function nextLevel() {
+            canClick = false;
+            playerInput = [];
+            gameStatusEl.textContent = `Nivell ${level}`;
+            gameMessageEl.textContent = 'Recorda la poció!';
+            repeatBtnEl.classList.add('hidden'); // Ocultar en preparar nou nivell
+            startBtnEl.disabled = true;
+
+            // Afegir un element a la seqüència
+            const nextSymbol = Math.floor(Math.random() * BUTTON_COUNT);
+            sequence.push(nextSymbol);
+
+            // Determinar la velocitat de reproducció (constant)
+            const interval = 900; 
+
+            playSequence(interval);
+        }
+
+        function playSequence(interval) {
+            isPlaying = true;
+            canClick = false; // Deshabilitar entrades durant la reproducció
+            repeatBtnEl.disabled = true;
+            let i = 0;
+
+            const flashInterval = setInterval(() => {
+                if (i >= sequence.length) {
+                    clearInterval(flashInterval);
+                    isPlaying = false;
+                    
+                    // Esperar 1.5s abans de permetre clics i el botó de repetir
+                    setTimeout(() => {
+                        canClick = true;
+                        repeatBtnEl.classList.remove('hidden'); // Mostrar el botó Repeteix Seqüència
+                        repeatBtnEl.disabled = false;
+                        gameMessageEl.textContent = "Ara és el teu torn! Reprodueix la seqüència.";
+                    }, REPEAT_BUTTON_DELAY); 
+                    
+                    return;
+                }
+
+                const indexToFlash = sequence[i];
+                flashButton(indexToFlash);
+                playSymbolSound(indexToFlash);
+                i++;
+            }, interval);
+        }
+
+        window.repeatSequence = function() {
+            if (isPlaying || !canClick) return; // No fer res si ja està reproduint o no és el seu torn
+
+            // Reproduir la seqüència actual
+            const interval = 900; 
+            playSequence(interval);
+
+            // Mantenir el missatge original per no molestar
+        }
+
+        function flashButton(index) {
+            const btn = document.getElementById(buttons[index].id);
+            btn.classList.add('active', 'flash');
+            setTimeout(() => {
+                btn.classList.remove('active', 'flash');
+            }, 150); // Mantenir l'actiu una mica més curt que l'interval total de la seqüència per claredat
+        }
+
+        window.handleInput = function(index) {
+            if (!canClick || isPlaying) return;
+
+            // Flash visualment i sonar
+            flashButton(index);
+            playSymbolSound(index);
+
+            playerInput.push(index);
+            checkSequence();
+        }
+
+        function checkSequence() {
+            const currentStep = playerInput.length - 1;
+
+            // 1. Comprovar si el darrer clic és correcte
+            if (playerInput[currentStep] !== sequence[currentStep]) {
+                gameOver();
+                return;
+            }
+
+            // 2. Comprovar si la seqüència s'ha completat
+            if (playerInput.length === sequence.length) {
+                canClick = false;
+                repeatBtnEl.classList.add('hidden'); // Ocultar botó de repetir
+                score++;
+
+                gameMessageEl.textContent = `✅ Correcte! Puntuació: ${score}`;
+
+                if (score >= VICTORY_SCORE) { // *** CONDICIÓ DE VICTÒRIA (10 NIVELLS) ***
+                    // Missatge de victòria personalitzat
+                    gameMessageEl.innerHTML = `✨ <span class="font-bold text-yellow-300">Has fet el joc correctament!</span> <br> La lletra per a la contrasenya és la <span class="font-bold text-red-500">${SECRET_LETTER}</span>!`;
+                    
+                    codeStatusEl.textContent = `Codi Secret Part: [${SECRET_LETTER}]`;
+                    codeStatusEl.classList.remove('hidden');
+                    
+                    startBtnEl.textContent = 'Reiniciar Joc';
+                    startBtnEl.disabled = false;
+                    isPlaying = false;
+                    return;
+                }
+
+                level++;
+                setTimeout(nextLevel, 1500); // 1.5s de pausa abans del següent nivell
+            }
+        }
+
+        function gameOver() {
+            // Un so d'error (freqüència molt baixa)
+            playTone(80, 500, 'noise');
+            canClick = false;
+            isPlaying = false;
+            repeatBtnEl.classList.add('hidden'); // Ocultar botó de repetir
+            gameStatusEl.textContent = `Nivell ${level}`;
+            gameMessageEl.textContent = `❌ ERROR! Has fallat. Intenta-ho de nou. (Puntuació: ${score})`;
+            startBtnEl.textContent = 'Reiniciar Joc';
+            startBtnEl.disabled = false;
+        }
+    </script>
+</body>
+</html>

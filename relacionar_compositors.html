@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terror Sonor - Joc de Relació</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Metal+Mania&family=Creepster&family=Montserrat:wght@400;700&family=Nosifier&display=swap');
+
+        /* Cursor personalitzat de terror */
+        body {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="red" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>') 12 12, auto;
+            font-family: 'Nosifier', cursive, 'Montserrat', sans-serif; /* Nova tipografia per al text general */
+            background-color: #050505; /* Fons molt fosc */
+            color: #e0e0e0;
+            text-align: center;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.05"><text x="0" y="90" font-size="120" fill="%23FF4500" font-family="Creepster">☠</text></svg>'); /* Calaveres subtils de fons */
+            background-size: 80px;
+            background-repeat: repeat;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Metal Mania', cursive; /* Tipografia de terror per a títols */
+            color: #ff2200; /* Vermell sagnant */
+            text-shadow: 0 0 10px #800000, 0 0 20px #a00000;
+            margin-bottom: 10px;
+        }
+        
+        h1 {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        h2 {
+            font-size: 1.8em;
+            color: #f0f0f0;
+            margin-bottom: 30px;
+        }
+
+        .pantalla {
+            background-color: #1c1c1c;
+            padding: 30px 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 25px rgba(255, 34, 0, 0.6), inset 0 0 15px rgba(255, 34, 0, 0.3);
+            width: 90%;
+            max-width: 850px;
+            border: 2px solid #500000;
+            /* Efecte de vora irregular */
+            clip-path: polygon(
+                0% 5%, 5% 0%, 95% 0%, 100% 5%, 100% 95%, 95% 100%, 5% 100%, 0% 95%
+            );
+            animation: pulse-shadow 2s infinite alternate; /* Animació per la ombra */
+        }
+
+        @keyframes pulse-shadow {
+            from { box-shadow: 0 0 25px rgba(255, 34, 0, 0.6), inset 0 0 15px rgba(255, 34, 0, 0.3); }
+            to { box-shadow: 0 0 35px rgba(255, 60, 0, 0.8), inset 0 0 20px rgba(255, 60, 0, 0.5); }
+        }
+
+        button {
+            background-color: #cc0000; /* Vermell més intens */
+            color: white;
+            border: 2px solid #800000;
+            padding: 14px 30px;
+            margin: 10px;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 8px;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 6px 0 #500000;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: 'Metal Mania', cursive;
+        }
+
+        button:hover {
+            background-color: #ff3333;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 0 #800000;
+            text-shadow: 0 0 5px white;
+        }
+
+        button:active {
+            transform: translateY(1px) scale(0.98);
+            box-shadow: 0 3px 0 #500000;
+        }
+        
+        #contenidor-joc {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-around;
+            gap: 30px;
+            margin-top: 35px;
+            flex-wrap: wrap;
+        }
+
+        .llista {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 380px;
+            gap: 10px;
+        }
+
+        .element {
+            background-color: #2a2a2a;
+            padding: 15px;
+            border: 1px solid #555;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.1s;
+            font-weight: 500;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .element:hover {
+            background-color: #3d3d3d;
+            box-shadow: 0 0 8px #ff2200;
+            transform: scale(1.01);
+        }
+
+        .seleccionat {
+            background-color: #008000; /* Verd per a selecció */
+            border-color: #00ff00;
+            color: white;
+            box-shadow: 0 0 10px #00ff00;
+            transform: scale(1.03);
+            animation: selected-glow 0.8s infinite alternate;
+        }
+
+        @keyframes selected-glow {
+            from { box-shadow: 0 0 10px #00ff00; }
+            to { box-shadow: 0 0 15px #00ff00, 0 0 20px rgba(0,255,0,0.4); }
+        }
+
+        .missatge {
+            margin-top: 30px;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #ffd700;
+            min-height: 1.8em;
+            text-shadow: 0 0 5px rgba(255, 215, 0, 0.7);
+            animation: blink-text 1.5s infinite alternate;
+        }
+
+        @keyframes blink-text {
+            from { opacity: 1; }
+            to { opacity: 0.7; }
+        }
+        
+        #pantalla-instruccions p, #pantalla-instruccions ol, #pantalla-instruccions li {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: #e0e0e0;
+            text-align: left;
+            margin: 20px auto;
+            max-width: 500px;
+            padding-left: 25px;
+        }
+
+        #pantalla-instruccions li {
+            margin-bottom: 12px;
+            list-style-type: '🩸 '; /* Viñeta personalitzada */
+        }
+
+        .autor {
+            margin-top: 25px;
+            font-size: 0.9em;
+            color: #777;
+        }
+
+        /* Estil per a la pantalla secreta */
+        #pantalla-codi-secret {
+            background-color: #000;
+            border: 3px solid #ff0000;
+            box-shadow: 0 0 30px #ff0000;
+        }
+
+        #pantalla-codi-secret h1 {
+            color: #00ff00; /* Text verd fluorescent */
+            text-shadow: 0 0 10px #00ff00;
+            animation: text-glow 0.5s infinite alternate;
+        }
+
+        #pantalla-codi-secret p {
+            font-family: 'Creepster', cursive;
+            font-size: 2.5em;
+            color: #00ff00;
+            margin: 30px 0;
+            padding: 10px;
+            border: 1px dashed #00ff00;
+        }
+
+        @keyframes text-glow {
+            from { opacity: 1; }
+            to { opacity: 0.8; }
+        }
+        
+        /* Adaptació per a mòbils */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 3em;
+            }
+            h2 {
+                font-size: 1.4em;
+            }
+            .pantalla {
+                padding: 20px;
+            }
+            #contenidor-joc {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+            .llista {
+                max-width: 100%;
+            }
+            button {
+                padding: 10px 20px;
+                font-size: 1em;
+            }
+            #pantalla-instruccions p, #pantalla-instruccions ol, #pantalla-instruccions li {
+                font-size: 1em;
+                padding-left: 15px;
+            }
+            #pantalla-codi-secret p {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="pantalla-principal" class="pantalla">
+        <h1>Terror Sonor 🎶</h1>
+        <h2>Relaciona Compositor i Pel·lícula de Terror</h2>
+        <button onclick="mostrarInstruccions()">Instruccions</button>
+        <button onclick="iniciarJoc()">Començar a Jugar</button>
+        <p class="autor">Creat per a l'assignatura de Música.</p>
+    </div>
+
+    <div id="pantalla-instruccions" class="pantalla" style="display:none;">
+        <h1>Instruccions</h1>
+        <p>L'objectiu és simple: has de relacionar cada Compositor amb la Pel·lícula de Terror més icònica de la qual va crear la banda sonora.</p>
+        <ol>
+            <li>Fes clic a un nom de la llista de Compositors (esquerra).</li>
+            <li>Fes clic a un títol de la llista de Pel·lícules (dreta).</li>
+            <li>Si la relació és correcta, la parella desapareixerà.</li>
+            <li>Si no ho és, es deseleccionaran per permetre un nou intent.</li>
+        </ol>
+        <p style="font-style: italic; color: #ff8c00;">(Pista: Per trobar la parella ràpidament, consulta els arxius de la Història del Cinema.)</p>
+        <p>Aconsegueix relacionar totes les parelles per guanyar la partida!</p>
+        <button onclick="tornarAlPrincipal()">Tornar</button>
+    </div>
+
+    <div id="pantalla-joc" class="pantalla" style="display:none;">
+        <h1>Quin terror sona?</h1>
+        <p id="missatge" class="missatge">Fes la primera parella!</p>
+        <div id="contenidor-joc">
+            <div id="llista-compositors" class="llista">
+                <h3>Compositors</h3>
+                <!-- Compositors generats amb JS --></div>
+            <div id="llista-pelicules" class="llista">
+                <h3>Pel·lícules</h3>
+                <!-- Pel·lícules generades amb JS --></div>
+        </div>
+        <button onclick="tornarAlPrincipal()" style="margin-top: 35px;">Tornar al Menú</button>
+    </div>
+    
+    <div id="pantalla-final" class="pantalla" style="display:none;">
+        <h1>🎉 Molt Bé! Has guanyat! 🎉</h1>
+        <p style="font-size: 1.2em;">Has demostrat ser un expert en música de terror! Has relacionat correctament tots els compositors amb les seves pel·lícules.</p>
+        <button onclick="mostrarCodiSecret()">Revelar el Codi</button>
+        <button onclick="tornarAlPrincipal()">Menú Principal</button>
+    </div>
+
+    <div id="pantalla-codi-secret" class="pantalla" style="display:none;">
+        <h1>Codi Secret Desbloquejat!</h1>
+        <p>LA LLETRA PER A LA CONTRASENYA ÉS LA C</p>
+        <button onclick="tornarAlPrincipal()">Tornar al Menú Principal</button>
+    </div>
+
+    <script>
+        const parelles = [
+            { compositor: "Bernard Herrmann", pelicula: "Psicosi (Psycho)" },
+            { compositor: "John Carpenter", pelicula: "Halloween" },
+            { compositor: "Harry Manfredini", pelicula: "Divendres 13 (Friday the 13th)" },
+            { compositor: "Wojciech Kilar", pelicula: "Dràcula de Bram Stoker" },
+            { compositor: "Jerry Goldsmith", pelicula: "La profecia (The Omen)" },
+            { compositor: "Charlie Clouser", pelicula: "Saw" },
+            { compositor: "Pino Donaggio", pelicula: "Carrie" }
+        ];
+
+        let seleccionatCompositor = null;
+        let seleccionatPelicula = null;
+        let parellesTrobades = 0;
+
+        // Funció per barrejar un array (Algorisme Fisher-Yates)
+        function barrejarArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function generarElements() {
+            // Obtenir només les llistes de noms i barrejar-les independentment
+            const compositors = barrejarArray(parelles.map(p => p.compositor));
+            const pelicules = barrejarArray(parelles.map(p => p.pelicula));
+            
+            const llistaCompositors = document.getElementById('llista-compositors');
+            const llistaPelicules = document.getElementById('llista-pelicules');
+            
+            llistaCompositors.innerHTML = '<h3>Compositors</h3>'; // Tornar a afegir el títol
+            llistaPelicules.innerHTML = '<h3>Pel·lícules</h3>'; // Tornar a afegir el títol
+
+            compositors.forEach(comp => {
+                const div = document.createElement('div');
+                div.className = 'element';
+                div.textContent = comp;
+                div.dataset.tipus = 'compositor';
+                div.onclick = gestionarSeleccio;
+                llistaCompositors.appendChild(div);
+            });
+
+            pelicules.forEach(peli => {
+                const div = document.createElement('div');
+                div.className = 'element';
+                div.textContent = peli;
+                div.dataset.tipus = 'pelicula';
+                div.onclick = gestionarSeleccio;
+                llistaPelicules.appendChild(div);
+            });
+        }
+
+        function gestionarSeleccio(event) {
+            const elementClicat = event.target;
+            const tipus = elementClicat.dataset.tipus;
+            const missatgeElement = document.getElementById('missatge');
+
+            // 1. Deseleccionar si es torna a clicar el mateix
+            if (elementClicat.classList.contains('seleccionat')) {
+                elementClicat.classList.remove('seleccionat');
+                if (tipus === 'compositor') {
+                    seleccionatCompositor = null;
+                } else {
+                    seleccionatPelicula = null;
+                }
+                missatgeElement.textContent = 'Selecció anul·lada.';
+                return;
+            }
+
+            // 2. Gestionar la nova selecció
+            if (tipus === 'compositor') {
+                if (seleccionatCompositor) {
+                    seleccionatCompositor.classList.remove('seleccionat');
+                }
+                seleccionatCompositor = elementClicat;
+                elementClicat.classList.add('seleccionat');
+            } else { // tipus === 'pelicula'
+                if (seleccionatPelicula) {
+                    seleccionatPelicula.classList.remove('seleccionat');
+                }
+                seleccionatPelicula = elementClicat;
+                elementClicat.classList.add('seleccionat');
+            }
+            
+            missatgeElement.textContent = '';
+
+            // 3. Comprovar si hi ha una parella completa
+            if (seleccionatCompositor && seleccionatPelicula) {
+                comprovarPareja();
+            }
+        }
+
+        function comprovarPareja() {
+            const nomCompositor = seleccionatCompositor.textContent;
+            const nomPelicula = seleccionatPelicula.textContent;
+            const missatgeElement = document.getElementById('missatge');
+            let esCorrecte = false;
+
+            // FIX: Capturar la referència dels elements seleccionats abans de reiniciar les variables globals.
+            const tempComp = seleccionatCompositor;
+            const tempPeli = seleccionatPelicula;
+
+            // Comprovar si la parella existeix a la llista original
+            for (const parella of parelles) {
+                if (parella.compositor === nomCompositor && parella.pelicula === nomPelicula) {
+                    esCorrecte = true;
+                    break;
+                }
+            }
+
+            if (esCorrecte) {
+                // Correcte: Amagar elements i comptar
+                tempComp.style.transition = 'opacity 0.5s ease-out, transform 0.5s ease-out';
+                tempPeli.style.transition = 'opacity 0.5s ease-out, transform 0.5s ease-out';
+                
+                tempComp.style.opacity = '0';
+                tempPeli.style.opacity = '0';
+                tempComp.style.transform = 'scale(0.8)';
+                tempPeli.style.transform = 'scale(0.8)';
+
+                tempComp.onclick = null; // Deshabilitar clics
+                tempPeli.onclick = null;
+                
+                // Amagar completament després de la transició
+                setTimeout(() => {
+                    tempComp.style.display = 'none';
+                    tempPeli.style.display = 'none';
+                }, 500); // 500ms d'espera per a la transició
+
+                parellesTrobades++;
+                missatgeElement.textContent = '✅ Relació correcta! Ben fet!';
+            } else {
+                // Incorrecte: Mostrar missatge i deseleccionar
+                missatgeElement.textContent = '❌ Relació incorrecta. Torna-ho a provar.';
+                setTimeout(() => {
+                    // Usar les referències locals capturades
+                    tempComp.classList.remove('seleccionat');
+                    tempPeli.classList.remove('seleccionat');
+                    missatgeElement.textContent = '';
+                }, 1000); // Esperar 1 segon abans de netejar
+
+            }
+
+            // 4. Reiniciar seleccions (Reinicia les variables globals per al proper parell)
+            seleccionatCompositor = null;
+            seleccionatPelicula = null;
+
+            // 5. Comprovar final del joc
+            if (parellesTrobades === parelles.length) {
+                setTimeout(() => mostrarPantalla('pantalla-final'), 1500);
+            }
+        }
+
+        // --- Funcions de gestió de pantalles ---
+
+        function mostrarPantalla(id) {
+            document.querySelectorAll('.pantalla').forEach(p => p.style.display = 'none');
+            document.getElementById(id).style.display = 'block';
+        }
+
+        function iniciarJoc() {
+            parellesTrobades = 0;
+            seleccionatCompositor = null;
+            seleccionatPelicula = null;
+            generarElements();
+            document.getElementById('missatge').textContent = 'Fes la primera parella!';
+            mostrarPantalla('pantalla-joc');
+        }
+
+        function mostrarInstruccions() {
+            mostrarPantalla('pantalla-instruccions');
+        }
+
+        function tornarAlPrincipal() {
+            mostrarPantalla('pantalla-principal');
+        }
+
+        function mostrarCodiSecret() {
+            mostrarPantalla('pantalla-codi-secret');
+        }
+
+        // Inicialització
+        document.addEventListener('DOMContentLoaded', () => {
+            mostrarPantalla('pantalla-principal');
+        });
+    </script>
+</body>
+</html>

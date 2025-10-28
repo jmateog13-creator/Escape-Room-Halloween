@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suma Rítmica de Halloween</title>
+    <style>
+        /* Importació de fonts de terror per ambientació */
+        @import url('https://fonts.googleapis.com/css2?family=Creepster&family=Nosifier&display=swap');
+
+        :root {
+            --halloween-orange: #ff6600;
+            --halloween-black: #1a1a1a;
+            --halloween-purple: #8a2be2;
+            --halloween-green: #32cd32;
+            --halloween-red: #cc0000;
+        }
+
+        body {
+            font-family: 'Nosifier', sans-serif;
+            background-color: var(--halloween-black);
+            color: #f0f0f0;
+            text-align: center;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.08"><text x="0" y="90" font-size="100" fill="%23555555" font-family="Creepster">🎃</text></svg>');
+            background-size: 80px;
+            background-repeat: repeat;
+            cursor: crosshair;
+        }
+
+        h1 {
+            font-family: 'Creepster', cursive;
+            color: var(--halloween-orange);
+            text-shadow: 3px 3px 0 #000, 5px 5px 0 var(--halloween-purple);
+            font-size: 3.5em;
+            margin-bottom: 10px;
+        }
+
+        .pantalla {
+            background-color: #333333;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.1);
+            width: 90%;
+            max-width: 700px;
+            border: 5px solid var(--halloween-orange);
+        }
+
+        .instruccions {
+            margin-bottom: 25px;
+            font-size: 1.1em;
+            border: 1px dashed var(--halloween-green);
+            padding: 10px;
+            background-color: #222;
+        }
+
+        .taula-valors {
+            width: 100%;
+            margin: 20px 0;
+            border-collapse: collapse;
+            font-size: 1.1em;
+        }
+
+        .taula-valors th, .taula-valors td {
+            border: 1px solid var(--halloween-purple);
+            padding: 8px;
+        }
+
+        .taula-valors th {
+            background-color: var(--halloween-purple);
+            color: white;
+            font-family: 'Creepster', cursive;
+            font-size: 1.2em;
+        }
+
+        .exercici {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #444;
+            padding: 10px 15px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border-left: 5px solid var(--halloween-orange);
+            font-size: 1.3em;
+        }
+
+        .figures {
+            font-family: 'Nosifier', sans-serif;
+            font-size: 1.1em; 
+            font-weight: bold;
+            text-transform: uppercase;
+            margin: 0 15px;
+            user-select: none;
+            color: #ccc;
+            letter-spacing: 1px;
+            flex-grow: 1; /* Permet que l'operació ocupi més espai */
+            text-align: left;
+        }
+
+        input {
+            width: 90px;
+            padding: 8px;
+            border: 2px solid var(--halloween-orange);
+            border-radius: 5px;
+            font-size: 1em;
+            text-align: center;
+            background-color: var(--halloween-black);
+            color: white;
+            /* Eliminat type="number" per evitar fletxes. Utilitzem validació JS. */
+            /* Afegim pattern per forçar format numèric (opcionalment amb coma) */
+            
+        }
+
+        .resultat {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            margin-left: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .correcte {
+            background-color: var(--halloween-green);
+        }
+
+        .incorrecte {
+            background-color: #ff0000;
+        }
+
+        button {
+            background-color: var(--halloween-orange);
+            color: var(--halloween-black);
+            border: none;
+            padding: 10px 20px;
+            margin-top: 20px;
+            cursor: pointer;
+            font-size: 1.2em;
+            border-radius: 8px;
+            transition: background-color 0.3s, transform 0.1s;
+            font-family: 'Creepster', cursive;
+            box-shadow: 0 4px 0 #cc5200;
+        }
+
+        button:hover {
+            background-color: #ff8c4a;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #cc5200;
+        }
+
+        #missatge-final {
+            margin-top: 20px;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--halloween-green);
+            text-shadow: 0 0 5px var(--halloween-green);
+            min-height: 2em; /* Per assegurar espai */
+        }
+        
+        /* Estil per al missatge de la contrasenya */
+        .missatge-secret {
+            background-color: var(--halloween-red);
+            color: white;
+            font-family: 'Creepster', cursive;
+            font-size: 2em;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 25px;
+            border: 3px solid white;
+            animation: pulse-red 1s infinite alternate;
+        }
+
+        @keyframes pulse-red {
+            from { box-shadow: 0 0 10px var(--halloween-red), 0 0 20px rgba(204, 0, 0, 0.5); }
+            to { box-shadow: 0 0 15px var(--halloween-red), 0 0 30px rgba(204, 0, 0, 0.8); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="pantalla-joc" class="pantalla">
+        <h1>Suma Rítmica de Halloween 🎃</h1>
+
+        <div class="instruccions">
+            <p>Calcula el valor total de cada exercici (en pulsacions). Totes les figures es basen en la **Negra**, que val 1 pulsació.</p>
+            <p style="color: #ffd700; font-weight: bold; margin-top: 10px;">
+                NOTA: Per als decimals, utilitza la coma (,) en lloc del punt (Ex: 2,5).
+            </p>
+        </div>
+
+        <table class="taula-valors">
+            <thead>
+                <tr>
+                    <th>Figura</th>
+                    <th>Valor (Pulsacions)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>Rodona</td><td>4</td></tr>
+                <tr><td>Blanca</td><td>2</td></tr>
+                <tr><td>Blanca amb punt</td><td>3</td></tr>
+                <tr><td>Negra</td><td>1</td></tr>
+                <tr><td>Corxera</td><td>0,5</td></tr>
+            </tbody>
+        </table>
+
+        <div id="contenidor-exercicis">
+            <!-- Els exercicis es generaran amb JS --></div>
+
+        <button onclick="comprovarRespostes()">Comprovar Resultats</button>
+
+        <div id="missatge-final" style="display:none;"></div>
+    </div>
+
+    <script>
+        // Definició dels valors de les notes
+        const noteValues = {
+            'r': 4,   // Rodona
+            'b': 2,   // Blanca
+            'bp': 3,  // Blanca amb punt
+            'n': 1,   // Negra
+            'c': 0.5  // Corxera
+        };
+
+        // Mapeig de la clau curta (per a JS) al nom complet en català (per a visualització)
+        const notes_textuals = {
+            'r': 'Rodona',
+            'b': 'Blanca',
+            'bp': 'Blanca amb punt',
+            'n': 'Negra',
+            'c': 'Corxera'
+        };
+
+        // Definició dels exercicis: Llista d'operands i operadors, i el resultat final.
+        // Format: [nota1, operador1, nota2, operador2, nota3, (operador3, nota4), RESULTAT]
+        const exercicis = [
+            // 8 Sumes (2 operands)
+            ['r', '+', 'b', 6],         // 1. Rodona (4) + Blanca (2) = 6
+            ['b', '+', 'c', 2.5],       // 2. Blanca (2) + Corxera (0.5) = 2.5
+            ['bp', '+', 'n', 4],        // 3. Blanca punt (3) + Negra (1) = 4
+            ['r', '+', 'bp', 7],        // 4. Rodona (4) + Blanca punt (3) = 7
+            ['n', '+', 'c', 1.5],       // 5. Negra (1) + Corxera (0.5) = 1.5
+            ['bp', '+', 'c', 3.5],       // 6. Blanca punt (3) + Corxera (0.5) = 3.5
+            ['b', '+', 'b', 4],         // 7. Blanca (2) + Blanca (2) = 4
+            ['n', '+', 'n', 2],         // 8. Negra (1) + Negra (1) = 2
+            
+            // 1 Resta (2 operands)
+            ['r', '-', 'b', 2],         // 9. Rodona (4) - Blanca (2) = 2
+            
+            // 2 Operacions de 3 Operands (Sumes i Restes)
+            ['b', '+', 'n', '-', 'c', 2.5],  // 10. Blanca (2) + Negra (1) - Corxera (0.5) = 2.5
+            ['bp', '-', 'n', '+', 'c', 2.5], // 11. Blanca punt (3) - Negra (1) + Corxera (0.5) = 2.5
+            
+            // 1 Operació de 4 Operands (Resta llarga)
+            ['r', '-', 'n', '-', 'b', '-', 'c', 0.5], // 12. Rodona (4) - Negra (1) - Blanca (2) - Corxera (0.5) = 0.5
+        ];
+
+        // Funció per calcular el resultat d'un exercici
+        function calcularValor(ex) {
+            let result = 0;
+            let currentOperator = '+'; 
+            
+            // L'últim element és el resultat correcte, així que l'ignorem
+            for (let i = 0; i < ex.length - 1; i++) {
+                const element = ex[i];
+                
+                if (element === '+' || element === '-') {
+                    currentOperator = element;
+                } else if (noteValues[element] !== undefined) {
+                    const value = noteValues[element];
+                    if (currentOperator === '+') {
+                        result += value;
+                    } else if (currentOperator === '-') {
+                        result -= value;
+                    }
+                }
+            }
+            return result;
+        }
+
+        function generarExercicis() {
+            const contenidor = document.getElementById('contenidor-exercicis');
+            contenidor.innerHTML = '';
+
+            exercicis.forEach((ex, index) => {
+                const div = document.createElement('div');
+                div.className = 'exercici';
+                
+                // Obtenim l'últim element de l'array com a resultat correcte
+                const resultatCorrecte = ex[ex.length - 1]; 
+                div.dataset.correcte = resultatCorrecte;
+
+                const spanNum = document.createElement('span');
+                spanNum.textContent = `${index + 1}.`;
+                
+                const figures = document.createElement('span');
+                figures.className = 'figures';
+                
+                let operacioText = '';
+                
+                // Construeix la cadena de text de l'operació
+                for (let i = 0; i < ex.length - 1; i++) {
+                    const element = ex[i];
+                    if (notes_textuals[element]) {
+                        operacioText += notes_textuals[element];
+                    } else if (element === '+' || element === '-') {
+                        operacioText += ` ${element} `;
+                    }
+                }
+                figures.innerHTML = `${operacioText} =`;
+
+                const input = document.createElement('input');
+                input.type = 'text'; // Canviat a text per evitar fletxes
+                input.placeholder = 'Resposta (Ex: 3,5)';
+                input.id = `input-${index}`;
+                // *** Atribut min="0" per indicar valors no negatius ***
+                input.min = '0'; 
+                
+                const resultatDiv = document.createElement('div');
+                resultatDiv.className = 'resultat';
+                resultatDiv.id = `resultat-${index}`;
+
+                div.appendChild(spanNum);
+                div.appendChild(figures);
+                div.appendChild(input);
+                div.appendChild(resultatDiv);
+                
+                contenidor.appendChild(div);
+            });
+        }
+
+        function comprovarRespostes() {
+            let correctes = 0;
+            let total = exercicis.length;
+
+            exercicis.forEach((ex, index) => {
+                const input = document.getElementById(`input-${index}`);
+                const resultatDiv = document.getElementById(`resultat-${index}`);
+                
+                // 1. Netejar l'entrada per acceptar "," i convertir a punt "."
+                const cleanValue = input.value.replace(',', '.');
+                const respostaUsuari = parseFloat(cleanValue);
+
+                // 2. Obtenir el resultat correcte de la definició de l'exercici
+                const respostaCorrecta = ex[ex.length - 1];
+                
+                resultatDiv.classList.remove('correcte', 'incorrecte');
+
+                // 3. Comprovar si el valor és negatiu (per validació extra, tot i que min="0" ajuda)
+                if (respostaUsuari < 0) {
+                     resultatDiv.classList.add('incorrecte');
+                     resultatDiv.textContent = '✘';
+                     return;
+                }
+
+                // 4. Utilitzar un marge de tolerància per a nombres de coma flotant
+                if (Math.abs(respostaUsuari - respostaCorrecta) < 0.001) {
+                    resultatDiv.classList.add('correcte');
+                    resultatDiv.textContent = '✔';
+                    correctes++;
+                } else {
+                    resultatDiv.classList.add('incorrecte');
+                    resultatDiv.textContent = '✘';
+                }
+            });
+
+            const missatgeFinal = document.getElementById('missatge-final');
+            missatgeFinal.style.display = 'block';
+
+            if (correctes === total) {
+                // Missatge Secret
+                missatgeFinal.innerHTML = `
+                    <p style="color: var(--halloween-green);">🌟 Enhorabona! Has completat els ${total} exercicis! 🌟</p>
+                    <div class="missatge-secret">
+                        <p>El nom per a la contrasenya és el 4</p>
+                    </div>
+                `;
+                missatgeFinal.style.color = '#32cd32'; 
+            } else {
+                // Missatge normal
+                missatgeFinal.innerHTML = `Tens ${correctes} de ${total} respostes correctes. Repassa i torna a intentar-ho!`;
+                missatgeFinal.style.color = '#ff6600'; 
+            }
+        }
+
+        // Inicialització del joc en carregar la pàgina
+        window.onload = generarExercicis;
+    </script>
+</body>
+</html>

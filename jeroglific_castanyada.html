@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jeroglífic Musical de Castanyada</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nosifier&family=Montserrat:wght@400;700&display=swap');
+
+        :root {
+            --castanyada-marro: #8B4513; 
+            --castanyada-taronja: #ff9900; 
+            --castanyada-vermell: #cc0000; 
+            --castanyada-verd: #38761d; 
+            --gris-fons: #1c1c1c;
+        }
+
+        body {
+            font-family: 'Nosifier', cursive, 'Montserrat', sans-serif;
+            background-color: #0d0d0d;
+            color: #f0f0f0;
+            text-align: center;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.06"><text x="0" y="90" font-size="100" fill="%238B4513" font-family="Montserrat">🌰</text></svg>');
+            background-size: 80px;
+            background-repeat: repeat;
+        }
+
+        h1 {
+            font-family: 'Nosifier', cursive;
+            color: var(--castanyada-taronja);
+            text-shadow: 2px 2px 0 var(--castanyada-marro);
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .pantalla {
+            background-color: var(--gris-fons);
+            padding: 30px 40px;
+            border-radius: 15px;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.7), 0 0 10px var(--castanyada-taronja);
+            width: 90%;
+            max-width: 800px;
+            border: 3px solid var(--castanyada-marro);
+        }
+
+        .codificacio {
+            background-color: #2a2a2a;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 1px solid var(--castanyada-taronja);
+            font-size: 1.1em;
+        }
+
+        .codificacio strong {
+            color: var(--castanyada-taronja);
+        }
+
+        .jeroglific-text {
+            line-height: 2.5;
+            font-size: 1.3em;
+            margin: 20px 0;
+            text-align: left;
+            padding: 10px;
+            min-height: 200px;
+            border-bottom: 2px solid #333;
+            /* Flexbox per mantenir elements en línia */
+            display: flex;
+            flex-wrap: wrap; 
+            justify-content: flex-start;
+            gap: 5px; /* Espai entre paraules/símbols */
+        }
+
+        .text-part {
+            display: inline-flex;
+            align-items: center;
+            white-space: pre; /* Per mantenir espais */
+            margin-right: 2px;
+        }
+        
+        /* Estil per la nota quan no està resolta */
+        .nota-musical {
+            color: var(--castanyada-verd);
+            font-size: 1.2em;
+            font-weight: bold;
+            display: inline-block;
+            margin: 0 2px;
+            padding: 3px 6px;
+            background-color: #333;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: background-color 0.1s;
+        }
+        
+        .nota-musical:hover {
+            background-color: #444;
+            box-shadow: 0 0 5px var(--castanyada-taronja);
+        }
+
+        /* Estil per la lletra un cop resolta */
+        .lletra-resolta {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--castanyada-taronja);
+            background-color: var(--castanyada-marro);
+            padding: 3px 6px;
+            border-radius: 3px;
+        }
+
+        /* POP-UP Selector */
+        #selector-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        #selector-popup {
+            background: var(--gris-fons);
+            padding: 30px;
+            border-radius: 10px;
+            border: 3px solid var(--castanyada-taronja);
+            box-shadow: 0 0 20px var(--castanyada-taronja);
+        }
+
+        .nota-selector {
+            display: inline-block;
+            margin: 5px;
+            padding: 10px 15px;
+            background-color: var(--castanyada-vermell);
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.1s;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .nota-selector:hover {
+            background-color: #ff3333;
+            transform: scale(1.05);
+        }
+        
+        /* Botons finals */
+        button {
+            background-color: var(--castanyada-vermell);
+            color: white;
+            border: 2px solid var(--castanyada-marro);
+            padding: 12px 25px;
+            margin-top: 25px;
+            cursor: pointer;
+            font-size: 1.2em;
+            border-radius: 8px;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 0 var(--castanyada-marro);
+            font-family: 'Nosifier', cursive;
+        }
+
+        button:hover {
+            background-color: #ff3333;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 var(--castanyada-marro);
+        }
+
+        button:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 0 var(--castanyada-marro);
+        }
+
+        #missatge {
+            margin-top: 20px;
+            font-size: 1.2em;
+            min-height: 1.5em;
+            font-weight: bold;
+        }
+
+        .correcte { color: var(--castanyada-verd); }
+        .incorrecte { color: var(--castanyada-vermell); }
+
+        .missatge-secret {
+            background-color: var(--castanyada-taronja);
+            color: var(--castanyada-marro);
+            font-family: 'Nosifier', cursive;
+            font-size: 2em;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 25px;
+            border: 3px solid var(--castanyada-marro);
+            animation: pulse-orange 1s infinite alternate;
+        }
+        
+        @keyframes pulse-orange {
+            from { box-shadow: 0 0 10px var(--castanyada-taronja), 0 0 20px rgba(255, 153, 0, 0.5); }
+            to { box-shadow: 0 0 15px var(--castanyada-taronja), 0 0 30px rgba(255, 153, 0, 0.8); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="pantalla-joc" class="pantalla">
+        <h1>Jeroglífic Musical de Castanyada 🌰</h1>
+        
+        <div class="codificacio">
+            <p>Fes clic a les notes musicals per substituir-les per la lletra alfabètica corresponent i desxifrar la frase:</p>
+            <p>
+                <strong>A = La</strong> | <strong>B = Si</strong> | <strong>C = Do</strong> | <strong>D = Re</strong> | <strong>E = Mi</strong> | <strong>F = Fa</strong> | <strong>G = Sol</strong>
+            </p>
+        </div>
+
+        <div id="jeroglific-text" class="jeroglific-text">
+            <!-- El text amb notes i inputs es generarà amb JS -->
+        </div>
+
+        <button onclick="comprovarText()">Comprovar Missatge Final</button>
+
+        <p id="missatge"></p>
+    </div>
+
+    <!-- Selector Pop-up (Inicialment ocult) -->
+    <div id="selector-overlay" onclick="tancarSelector()">
+        <div id="selector-popup" onclick="event.stopPropagation()">
+            <p style="margin-bottom: 15px;">Selecciona la lletra (A-G):</p>
+            <div id="selector-contenidor">
+                <!-- Botons A-G es generaran amb JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // SOLUCIÓ DE LA FRASE: "LA CASTANYADA és una festa popular on mengem PANEL-LETS mentre torrem CASTAÑYES al foc."
+        const frase_original = "LA CASTANYADA ÉS UNA FESTA POPULAR ON MENGEM PANEL-LETS MENTRE TORREM CASTAÑYES AL FOC.";
+        
+        // Índexs de la frase_original que CODIFICAREM (només A, B, C, D, E, F, G)
+        const lletres_a_codificar_indices = [];
+        
+        // Lògica per trobar els índexs de les lletres A-G
+        for (let i = 0; i < frase_original.length; i++) {
+            const char = frase_original[i].toUpperCase();
+            if (char >= 'A' && char <= 'G') {
+                lletres_a_codificar_indices.push(i);
+            }
+        }
+        
+        // Mapeig de la lletra real (A-G) a la nota visual (Pista)
+        const codi_solucio = {
+            'A': 'La', 'B': 'Si', 'C': 'Do', 'D': 'Re', 'E': 'Mi', 'F': 'Fa', 'G': 'Sol',
+        };
+        
+        // Mapeig Invers de Nota Visual a Lletra Alfabètica (per a la comprovació)
+        const codi_invers = {
+            'La': 'A', 'Si': 'B', 'Do': 'C', 'Re': 'D', 'Mi': 'E', 'Fa': 'F', 'Sol': 'G'
+        };
+        
+        // El missatge secret final
+        const missatge_final = 'El nom per a la contrasenya és el 7';
+        
+        // Definición de colores hexadecimales (para uso en JS)
+        const colors = {
+            verd: '#38761d',
+            vermell: '#cc0000',
+            marro: '#8B4513'
+        };
+
+        let elementClicat = null; // Referència a la nota clicada per resoldre
+
+        // --- Lògica del Selector A-G ---
+
+        function obrirSelector(element) {
+            // Evita obrir el selector si ja s'ha resolt
+            if (element.classList.contains('lletra-resolta')) return; 
+
+            elementClicat = element;
+            document.getElementById('selector-overlay').style.display = 'flex';
+        }
+
+        function tancarSelector() {
+            elementClicat = null;
+            document.getElementById('selector-overlay').style.display = 'none';
+        }
+        
+        function resoldreNota(lletraSeleccionada) {
+            if (!elementClicat) return;
+
+            const notaMusical = elementClicat.dataset.nota;
+            // Utilitzem l'índex de la frase per obtenir la lletra correcta (més segur)
+            const lletraCorrecta = frase_original[parseInt(elementClicat.dataset.index)].toUpperCase();
+            
+            if (lletraSeleccionada === lletraCorrecta) {
+                // Correcte
+                const lletraSpan = document.createElement('span');
+                lletraSpan.className = 'lletra-resolta';
+                lletraSpan.textContent = lletraSeleccionada;
+                
+                elementClicat.parentNode.replaceChild(lletraSpan, elementClicat);
+            } else {
+                // Incorrecte (simplement tanca el selector, l'usuari pot tornar a intentar-ho)
+                elementClicat.style.backgroundColor = colors.vermell;
+                setTimeout(() => {
+                    elementClicat.style.backgroundColor = '#333';
+                }, 300);
+            }
+
+            tancarSelector();
+        }
+
+        function generarSelectorBotons() {
+            const contenidor = document.getElementById('selector-contenidor');
+            const lletres = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+            
+            lletres.forEach(l => {
+                const button = document.createElement('span');
+                button.className = 'nota-selector';
+                button.textContent = l;
+                button.onclick = () => resoldreNota(l);
+                contenidor.appendChild(button);
+            });
+        }
+
+
+        // --- Lògica del Jeroglífic ---
+
+        function generarJeroglific() {
+            const contenidor = document.getElementById('jeroglific-text');
+            contenidor.innerHTML = '';
+            
+            const frase_array = Array.from(frase_original);
+
+            frase_array.forEach((caracter, index) => {
+                const char = caracter.toUpperCase();
+                
+                // Si la lletra NO està a la codificació (o és un símbol), es mostra com a text simple
+                if (!lletres_a_codificar_indices.includes(index) || codi_solucio[char] === undefined) {
+                    
+                    const spanLletra = document.createElement('span');
+                    spanLletra.className = 'text-part';
+                    spanLletra.textContent = caracter;
+                    contenidor.appendChild(spanLletra);
+                    
+                } else {
+                    // És una lletra codificada (mostrem la nota)
+                    const notaText = codi_solucio[char];
+                    
+                    const spanNota = document.createElement('span');
+                    spanNota.className = 'nota-musical';
+                    spanNota.textContent = notaText;
+                    spanNota.dataset.nota = notaText; // Pista musical
+                    spanNota.dataset.index = index; // Referència a la posició original per obtenir la solució
+                    spanNota.onclick = (event) => obrirSelector(event.target);
+                    
+                    contenidor.appendChild(spanNota);
+                }
+            });
+            generarSelectorBotons();
+        }
+
+        function comprovarText() {
+            const notesPendents = document.querySelectorAll('.nota-musical');
+            const missatgeDiv = document.getElementById('missatge');
+
+            if (notesPendents.length === 0) {
+                // Tot resolt!
+                missatgeDiv.classList.add('correcte');
+                missatgeDiv.innerHTML = `
+                    <p>🥳 Missatge desxifrat completament! 🥳</p>
+                    <div class="missatge-secret">
+                        <p>${missatge_final}</p>
+                    </div>
+                `;
+            } else {
+                // Queden notes per resoldre
+                missatgeDiv.classList.add('incorrecte');
+                const resoltes = document.querySelectorAll('.lletra-resolta').length;
+                const total = resoltes + notesPendents.length;
+                missatgeDiv.textContent = `Encerts: ${resoltes} de ${total}. Encara queden ${notesPendents.length} notes per desxifrar.`;
+            }
+        }
+        
+        // Inicialització del joc
+        window.onload = generarJeroglific;
+    </script>
+</body>
+</html>

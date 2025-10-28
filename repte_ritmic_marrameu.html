@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Repte Rítmic del Marrameu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Configuració del tema de la Castanyada */
+        :root {
+            --color-fons: #fce8d5; /* Beix clar, pell de castanya */
+            --color-principal: #8b4513; /* Marró fort */
+            --color-secundari: #ff8c00; /* Taronja carbassa */
+            --color-accent: #6a0dad; /* Violat/Magraner */
+            --color-text: #333;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-fons);
+            color: var(--color-text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container-joc {
+            max-width: 1200px;
+            width: 100%;
+            background-color: #fff;
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            border: 4px solid var(--color-principal);
+        }
+
+        /* START SCREEN STYLES */
+        #start-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+        .start-btn {
+            background-color: var(--color-accent);
+            color: white;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .start-btn:hover {
+            background-color: #550a8b;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        /* KEY TERM STYLE (Nova font/estil per a èmfasi) */
+        .key-term {
+            font-style: italic;
+            font-weight: 700;
+            color: var(--color-accent);
+        }
+
+        /* GAME CONTAINER STYLES */
+        #game-container {
+            display: none; /* Amagat per defecte, es mostra amb startGame() */
+        }
+        
+        /* SUCCESS SCREEN STYLES */
+        #success-screen {
+            display: none; /* Amagat per defecte */
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 6rem 2rem;
+        }
+
+        .code-reveal {
+            background-color: var(--color-secundari);
+            color: white;
+            padding: 1.5rem 3rem;
+            border-radius: 1rem;
+            font-size: 3rem;
+            font-weight: 800;
+            margin-top: 2rem;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Els slots mantenen el 12% d'amplada per a 8 elements */
+        .slot {
+            width: 12%;
+            height: 80px;
+            border: 2px dashed var(--color-principal);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.1s ease-in-out;
+            background-color: #f7f7f7;
+            position: relative;
+        }
+
+        .slot:hover:not(.filled) {
+            background-color: #fff0d9;
+            border-color: var(--color-secundari);
+        }
+
+        .figure-btn {
+            background-color: var(--color-secundari);
+            color: white;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.75rem;
+            transition: transform 0.1s;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+            border: 2px solid var(--color-secundari);
+        }
+
+        .figure-btn.selected {
+            transform: scale(1.1);
+            background-color: var(--color-accent);
+            border-color: var(--color-accent);
+        }
+        
+        /* Estils per al selector de frases */
+        .phrase-select-btn {
+            background-color: var(--color-fons);
+            color: var(--color-principal);
+            border: 2px solid var(--color-principal);
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .phrase-select-btn.active {
+            background-color: var(--color-principal);
+            color: white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+
+        .check-btn {
+            background-color: var(--color-principal);
+            color: white;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .check-btn:hover {
+            background-color: #5a3011;
+            transform: translateY(-1px);
+        }
+
+        .reset-btn {
+            background-color: #ccc;
+            color: #333;
+        }
+        .reset-btn:hover {
+            background-color: #aaa;
+            transform: translateY(-1px);
+        }
+
+        .figure-svg {
+            fill: var(--color-principal);
+        }
+        .silenci-svg {
+            fill: none;
+            stroke: var(--color-principal);
+            stroke-width: 2;
+        }
+
+        /* Classe per a l'alineació de síl·labes */
+        .syllable-container {
+            flex: 1 1 0%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 0 2px;
+        }
+        .syllable-text {
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .syllable-duration {
+            font-size: 0.65rem;
+            font-weight: bold;
+            line-height: 1;
+        }
+        
+        .legend-figure-svg {
+            width: 30px;
+            height: 40px;
+            margin-right: 8px;
+        }
+        /* Estil per a l'endevinalla */
+        .riddle-item {
+            display: flex;
+            align-items: center;
+            background-color: #fff;
+            padding: 12px 10px; /* Més padding vertical */
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            /* Nova estructura per alinear: nom + text */
+            justify-content: flex-start; /* Alineació a l'esquerra */
+        }
+        .riddle-name {
+            font-weight: bold;
+            width: 25%; /* Més espai per al nom */
+            flex-shrink: 0;
+        }
+        .riddle-text {
+            width: 75%; /* Ocupa la resta de l'espai */
+            text-align: left;
+            padding-left: 10px;
+        }
+        /* Eliminem l'estil per al contenidor de la figura ja que l'hem tret */
+    </style>
+    <script>
+        // Mòdul de figures SVG
+        const FIGURE_SVGS = {
+            'C': `<!-- Corxera (Quaver) -->
+                <svg width="30" height="45" viewBox="0 0 30 45" xmlns="http://www.w3.org/2000/svg" class="figure-svg">
+                    <circle cx="10" cy="40" r="5"/>
+                    <rect x="10" y="5" width="2" height="35"/>
+                    <path d="M 12 5 C 18 5 18 10 25 10 L 25 0" stroke="var(--color-principal)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>`,
+            'N': `<!-- Negra (Crotchet) -->
+                <svg width="20" height="45" viewBox="0 0 20 45" xmlns="http://www.w3.org/2000/svg" class="figure-svg">
+                    <circle cx="10" cy="40" r="5"/>
+                    <rect x="10" y="5" width="2" height="35"/>
+                </svg>`,
+            'S': `<!-- Silenci de Negra (Crotchet Rest) -->
+                <svg width="20" height="45" viewBox="0 0 20 45" xmlns="http://www.w3.org/2000/svg" class="silenci-svg">
+                    <path d="M 10 5 L 10 15 L 15 20 L 5 25 L 10 35 L 10 40" stroke-width="3" />
+                </svg>`,
+        };
+        
+        // Dades del Joc: Les Dues Frases Rítmiques (8 unitats cadascuna)
+        const PHRASES = [
+            {
+                id: 0,
+                title: "Frase 1: Marrameu torra castanyes",
+                rhythm: ['C', 'C', 'N', 'S', 'N', 'C', 'C', 'N'], // Patró Rítmic Correcte
+                syllables: [
+                    { text: "Ma", duration: "CURT" }, 
+                    { text: "rra", duration: "CURT" }, 
+                    { text: "meu", duration: "LLARG" }, 
+                    { text: "PAUSA", duration: "SILENCI" }, 
+                    { text: "Tor", duration: "LLARG" }, 
+                    { text: "ra", duration: "CURT" }, 
+                    { text: "Cas", duration: "CURT" }, 
+                    { text: "ta-nyes", duration: "LLARG" }
+                ]
+            },
+            {
+                id: 1,
+                title: "Frase 2: A la voreta del foc",
+                rhythm: ['C', 'C', 'N', 'C', 'C', 'N', 'N', 'S'], // Patró Rítmic Correcte
+                syllables: [
+                    { text: "A", duration: "CURT" }, 
+                    { text: "la", duration: "CURT" }, 
+                    { text: "vo", duration: "LLARG" }, 
+                    { text: "re", duration: "CURT" }, 
+                    { text: "ta", duration: "CURT" }, 
+                    { text: "del", duration: "LLARG" }, 
+                    { text: "foc", duration: "LLARG" }, 
+                    { text: "PAUSA", duration: "SILENCI" }
+                ]
+            }
+        ];
+
+        const NUM_SLOTS = 8; 
+        const SECRET_CODE = 'A'; // La lletra secreta per a la contrasenya final.
+
+        let currentPhraseIndex = 0;
+        let currentRhythm = new Array(NUM_SLOTS).fill(null);
+        let selectedFigure = null;
+        let solvedPhrases = new Array(PHRASES.length).fill(false); // Seguiment de les frases resoltes
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const figuresContainer = document.getElementById('rhythm-figures');
+            const checkButton = document.getElementById('check-btn');
+            const resetButton = document.getElementById('reset-btn');
+            
+            // Inicialitzar figures de selecció
+            Object.keys(FIGURE_SVGS).forEach(figureCode => {
+                const figureButton = document.createElement('button');
+                figureButton.id = `figure-btn-${figureCode}`;
+                figureButton.className = 'figure-btn m-1 flex flex-col items-center justify-center';
+                // Injectar l'SVG i el label 
+                figureButton.innerHTML = FIGURE_SVGS[figureCode] + getFigureLabel(figureCode);
+                figureButton.dataset.figure = figureCode;
+                figureButton.addEventListener('click', () => handleFigureSelect(figureCode, figureButton));
+                figuresContainer.appendChild(figureButton);
+            });
+
+            // Botons de Comprovar i Reiniciar
+            checkButton.addEventListener('click', checkRhythm);
+            resetButton.addEventListener('click', resetGame);
+            
+            // Inicialitzar el selector de frases
+            document.getElementById('select-phrase-1').addEventListener('click', () => switchPhrase(0));
+            document.getElementById('select-phrase-2').addEventListener('click', () => switchPhrase(1));
+            
+            // Carregar la frase inicial al DOM (es mostrarà després de startGame)
+            switchPhrase(currentPhraseIndex); 
+        });
+
+        function startGame() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'block';
+            document.getElementById('message').textContent = 'El joc ha començat. Tria una figura i col·loca-la a la primera casella.';
+            // Assegura't que el selector inicial estigui actiu
+            document.getElementById(`select-phrase-${currentPhraseIndex + 1}`).classList.add('active');
+        }
+
+        function showSuccessScreen() {
+            document.getElementById('game-container').style.display = 'none';
+            document.getElementById('success-screen').style.display = 'flex';
+            document.getElementById('final-code').textContent = SECRET_CODE;
+        }
+        
+        function switchPhrase(index) {
+            // Guardar l'estat actual abans de canviar (Opcional, de moment reiniciem)
+            
+            currentPhraseIndex = index;
+            
+            // Actualitzar l'estat visual dels botons del selector
+            document.getElementById('select-phrase-1').classList.remove('active');
+            document.getElementById('select-phrase-2').classList.remove('active');
+            document.getElementById(`select-phrase-${index + 1}`).classList.add('active');
+            
+            renderPhrase(index);
+        }
+
+        function renderPhrase(index) {
+            const phraseData = PHRASES[index];
+            const slotsContainer = document.getElementById('rhythm-slots');
+            const syllablesContainer = document.getElementById('syllable-line');
+            const titleElement = document.getElementById('phrase-title');
+            
+            // Actualitzar títol
+            titleElement.textContent = phraseData.title;
+
+            // Reiniciar estat de la casella actual
+            currentRhythm = new Array(NUM_SLOTS).fill(null);
+            selectedFigure = null;
+            document.querySelectorAll('.figure-btn').forEach(btn => btn.classList.remove('selected'));
+            
+            // Actualitzar missatge si el joc ja ha començat
+            if (document.getElementById('game-container').style.display === 'block') {
+                 document.getElementById('message').textContent = solvedPhrases[index] ? 
+                    `🎉 Aquesta frase ja està resolta! Tria l'altra o prem "Reiniciar".` :
+                    'Tria una figura i col·loca-la a la casella corresponent.';
+            }
+
+
+            // (A) Dibuixar slots
+            slotsContainer.innerHTML = '';
+            for (let i = 0; i < NUM_SLOTS; i++) {
+                const slot = document.createElement('div');
+                slot.id = `slot-${i}`;
+                slot.className = 'slot transition-all border-dashed border-principal';
+                slot.addEventListener('click', () => handleSlotClick(i, slot));
+                slotsContainer.appendChild(slot);
+                
+                // Si ja està resolta, pre-emplenem amb el patró correcte i el bloquegem
+                if (solvedPhrases[index]) {
+                    slot.innerHTML = FIGURE_SVGS[phraseData.rhythm[i]];
+                    slot.classList.add('filled', 'bg-green-100', 'ring-2', 'ring-green-500');
+                    // També cal omplir currentRhythm per evitar errors
+                    currentRhythm[i] = phraseData.rhythm[i]; 
+                    // No cal esdeveniment click si ja està resolt, però ho deixem pel reset
+                }
+            }
+            
+            // (B) Dibuixar línia de síl·labes amb duració
+            syllablesContainer.innerHTML = '';
+            phraseData.syllables.forEach(syllableData => {
+                const div = document.createElement('div');
+                div.className = 'syllable-container';
+                
+                const textSpan = document.createElement('span');
+                textSpan.className = 'syllable-text';
+                textSpan.textContent = syllableData.text === 'PAUSA' ? '--' : syllableData.text;
+                if (syllableData.text === 'PAUSA') {
+                    textSpan.classList.add('text-red-500', 'font-extrabold');
+                }
+                
+                const durationSpan = document.createElement('span');
+                durationSpan.className = 'syllable-duration mt-0.5';
+                durationSpan.textContent = syllableData.duration;
+                if (syllableData.duration === 'CURT') {
+                    durationSpan.classList.add('text-green-600');
+                } else if (syllableData.duration === 'LLARG') {
+                    durationSpan.classList.add('text-blue-600');
+                } else {
+                    durationSpan.classList.add('text-red-600');
+                }
+                
+                div.appendChild(textSpan);
+                div.appendChild(durationSpan);
+                syllablesContainer.appendChild(div);
+            });
+            
+        }
+
+        function getFigureLabel(code) {
+            switch (code) {
+                case 'N': return '<span class="text-xs font-bold mt-1">Negra</span>';
+                case 'C': return '<span class="text-xs font-bold mt-1">Corxera</span>';
+                case 'S': return '<span class="text-xs font-bold mt-1">Silenci</span>';
+                default: return '';
+            }
+        }
+
+        function handleFigureSelect(figureCode, button) {
+            if (solvedPhrases[currentPhraseIndex]) {
+                document.getElementById('message').textContent = '⚠️ Aquesta frase ja està resolta, no pots canviar les figures.';
+                return;
+            }
+            
+            const allButtons = document.querySelectorAll('.figure-btn');
+            allButtons.forEach(btn => btn.classList.remove('selected'));
+            button.classList.add('selected');
+            selectedFigure = figureCode;
+            document.getElementById('message').textContent = `Figura seleccionada: ${getFigureLabelText(figureCode)}. Clica una casella per col·locar-la.`;
+        }
+
+        function getFigureLabelText(code) {
+            switch (code) {
+                case 'N': return 'Negra';
+                case 'C': return 'Corxera';
+                case 'S': return 'Silenci de Negra';
+                default: return '';
+            }
+        }
+
+        function handleSlotClick(index, slotElement) {
+            if (solvedPhrases[currentPhraseIndex]) {
+                document.getElementById('message').textContent = '⚠️ Aquesta frase ja està resolta, no pots canviar les figures.';
+                return;
+            }
+
+            if (!selectedFigure) {
+                document.getElementById('message').textContent = '⚠️ Selecciona primer una figura rítmica (Negra, Corxera, o Silenci).';
+                slotElement.classList.add('ring-4', 'ring-red-400');
+                setTimeout(() => slotElement.classList.remove('ring-4', 'ring-red-400'), 500);
+                return;
+            }
+
+            // Col·locar la figura
+            currentRhythm[index] = selectedFigure;
+            slotElement.innerHTML = FIGURE_SVGS[selectedFigure];
+            slotElement.classList.add('filled');
+            slotElement.classList.remove('border-dashed', 'border-principal');
+
+            // Netejar l'estat seleccionat per evitar col·locacions accidentals
+            selectedFigure = null;
+            document.querySelectorAll('.figure-btn').forEach(btn => btn.classList.remove('selected'));
+            document.getElementById('message').textContent = 'Figura col·locada. Ara, col·loca la següent o comprova la teva resposta!';
+        }
+
+        function checkRhythm() {
+            document.getElementById('check-btn').disabled = true;
+
+            const slots = document.querySelectorAll('.slot');
+            const isComplete = currentRhythm.every(fig => fig !== null);
+            
+            // Recollir el patró rítmic objectiu de la frase actual
+            const targetRhythm = PHRASES[currentPhraseIndex].rhythm;
+
+            if (!isComplete) {
+                document.getElementById('message').textContent = '❌ Has d\'omplir totes les 8 caselles abans de comprovar!';
+                document.getElementById('check-btn').disabled = false;
+                return;
+            }
+
+            // Comparar els arrays
+            const isCorrect = currentRhythm.every((val, i) => val === targetRhythm[i]);
+
+            slots.forEach((slot, i) => {
+                slot.classList.remove('bg-green-100', 'bg-red-100', 'ring-green-500', 'ring-red-500');
+                if (currentRhythm[i] === targetRhythm[i]) {
+                    slot.classList.add('bg-green-100', 'ring-2', 'ring-green-500');
+                } else {
+                    slot.classList.add('bg-red-100', 'ring-2', 'ring-red-500');
+                }
+            });
+
+            if (isCorrect) {
+                solvedPhrases[currentPhraseIndex] = true; // Marcar la frase com a resolta
+                document.getElementById('message').innerHTML = `🎉 <span class="key-term">MOLT BÉ!</span> Ho has encertat la ${currentPhraseIndex + 1}a frase! El patró rítmic és correcte.`;
+                
+                // Comprovar si totes les frases estan resoltes
+                const allSolved = solvedPhrases.every(isSolved => isSolved);
+                if (allSolved) {
+                    setTimeout(showSuccessScreen, 1500); // Mostrar pantalla final després d'un petit retard
+                    document.getElementById('message').textContent = '🎉 Repte Rítmic Completat! Preparant el codi secret...';
+                } else {
+                    // Si no totes estan resoltes, animar a resoldre l'altra
+                    const nextIndex = currentPhraseIndex === 0 ? 1 : 0;
+                    document.getElementById('message').innerHTML += `<br> Continua amb la <span class="key-term">Frase ${nextIndex + 1}</span> per desbloquejar el codi final!`;
+                }
+            } else {
+                document.getElementById('message').innerHTML = '😢 <span class="key-term">ERROR.</span> Hi ha algunes figures incorrectes (marcats en vermell). Prova-ho de nou o prem "Reiniciar".';
+            }
+
+            document.getElementById('check-btn').disabled = false;
+        }
+
+        function resetGame() {
+            // Reinicia només l'estat de la frase actual (no l'estat de 'solved')
+            renderPhrase(currentPhraseIndex); 
+            document.getElementById('message').textContent = `Frase ${currentPhraseIndex + 1} reiniciada. Comença de nou!`;
+        }
+    </script>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="container-joc">
+
+        <!-- PANTALLA D'INICI -->
+        <div id="start-screen">
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-6" style="color: var(--color-principal);">
+                🌰 El Repte Rítmic del Marrameu 🥁
+            </h1>
+            <p class="text-xl mb-8 font-medium text-gray-700">
+                Aprèn a identificar les figures rítmiques de la cançó de la Castanyada!
+            </p>
+
+            <div class="bg-orange-100 p-6 rounded-xl shadow-inner mb-10 text-left w-full max-w-lg border border-orange-300">
+                <h2 class="text-2xl font-bold mb-3" style="color: var(--color-accent);">Instruccions</h2>
+                <ul class="list-disc list-inside space-y-2 text-base">
+                    <li><span class="key-term">Tria una frase</span> per començar el repte.</li>
+                    <li>Observa la duració de cada síl·laba: <span class="key-term">CURT</span> (Corxera), <span class="key-term">LLARG</span> (Negra) o <span class="key-term">PAUSA</span> (Silenci).</li>
+                    <li><span class="key-term">Selecciona una figura</span> i clica la casella on creus que va.</li>
+                    <li>Quan les 8 caselles estiguin plenes, prem <span class="key-term">Comprovar</span>.</li>
+                    <li>Consulta l'<span class="key-term">Endevinalla</span> de la dreta si tens dubtes!</li>
+                </ul>
+            </div>
+
+            <button onclick="startGame()" class="start-btn px-10 py-4 rounded-full font-bold text-xl shadow-xl uppercase">
+                Comença el Repte!
+            </button>
+        </div>
+
+        <!-- PANTALLA FINAL DE CONTRASENYA (SUCCESS SCREEN) -->
+        <div id="success-screen">
+            <h1 class="text-5xl font-extrabold mb-6" style="color: var(--color-accent);">
+                🏆 RECTE RÍTMIC SUPERAT! 🏆
+            </h1>
+            <p class="text-2xl mb-8 font-medium text-gray-700">
+                Has resolt correctament les dues frases rítmiques.
+            </p>
+            <div class="p-6 bg-green-100 rounded-xl border-4 border-green-500 shadow-xl">
+                <p class="text-2xl font-bold mb-4" style="color: var(--color-principal);">
+                    El codi secret per al Repte Final és:
+                </p>
+                <div class="code-reveal" id="final-code">
+                    <!-- La lletra A s'injectarà aquí -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- CONTENIDOR DEL JOC PRINCIPAL (Amagat a l'inici) -->
+        <div id="game-container">
+            <p class="text-center mb-8 text-lg font-medium">
+                Tria una frase i completa la seva línia rítmica amb la figura correcta.
+            </p>
+
+            <!-- Contenidor principal del joc: 2 columnes en pantalles grans -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 lg:gap-8">
+
+                <!-- Columna 1: Joc (2/3) -->
+                <div class="lg:col-span-2">
+                    
+                    <!-- Selector de Frases -->
+                    <div class="flex justify-center gap-4 mb-6">
+                        <button id="select-phrase-1" onclick="switchPhrase(0)" class="phrase-select-btn px-4 py-2 rounded-full active">
+                            Frase 1: Marrameu...
+                        </button>
+                        <button id="select-phrase-2" onclick="switchPhrase(1)" class="phrase-select-btn px-4 py-2 rounded-full">
+                            Frase 2: A la voreta...
+                        </button>
+                    </div>
+
+                    <!-- Títol de la Frase Actual -->
+                    <h2 id="phrase-title" class="text-2xl font-bold text-center mb-4" style="color: var(--color-accent);"></h2>
+
+                    <!-- Fila de Síl·labes alineades amb els slots (Generada per JS) -->
+                    <div id="syllable-line" class="flex justify-between gap-2 text-center font-bold uppercase tracking-wider text-gray-700 mb-1">
+                        <!-- Síl·labes i duració generades per JS -->
+                    </div>
+
+                    <!-- Àrea de Col·locació de Figures (8 Slots - Generada per JS) -->
+                    <div id="rhythm-slots" class="flex justify-between gap-2 mb-8 p-2 rounded-lg bg-yellow-50 shadow-inner">
+                        <!-- Slots seran generats per JS -->
+                    </div>
+
+                    <!-- Missatge de l'Estat del Joc -->
+                    <div id="message" class="text-center p-3 rounded-lg font-semibold mb-8 text-sm md:text-base bg-purple-100 border-2 border-purple-300" style="color: var(--color-accent);">
+                        <!-- Missatge dinàmic de l'estat del joc -->
+                    </div>
+
+                    <!-- Barra d'Eines de Figures Rítmiques -->
+                    <div class="bg-orange-100 p-4 rounded-xl shadow-lg mb-6">
+                        <h2 class="text-xl font-semibold text-center mb-2" style="color: var(--color-principal);">Eines Rítmiques</h2>
+                        <p class="text-center text-sm font-semibold mb-4 text-gray-700">
+                            La <span class="key-term">Corxera</span> és la figura curta i la <span class="key-term">Negra</span> és la figura llarga.
+                        </p>
+                        <div id="rhythm-figures" class="flex justify-center flex-wrap gap-4">
+                            <!-- Figures generades per JS -->
+                        </div>
+                    </div>
+
+                    <!-- Botons d'Acció -->
+                    <div class="flex justify-center gap-4">
+                        <button id="check-btn" class="check-btn px-6 py-3 rounded-full font-bold text-lg shadow-xl uppercase">
+                            Comprovar
+                        </button>
+                        <button id="reset-btn" class="reset-btn px-6 py-3 rounded-full font-bold text-lg shadow-xl uppercase">
+                            Reiniciar
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- Columna 2: Llegenda Rítmica (1/3) -->
+                <div class="lg:col-span-1 mt-8 lg:mt-0 bg-gray-100 p-4 rounded-xl border-4 border-dashed border-gray-300">
+                    <h2 class="text-2xl font-extrabold text-center mb-4" style="color: var(--color-accent);">
+                        Llegenda Rítmica
+                    </h2>
+                    
+                    <p class="text-lg italic text-center mb-6 text-gray-700 font-medium">
+                        Endevina la correspondència!
+                    </p>
+
+                    <!-- Llista simplificada (Endevinalla) -->
+                    <div class="space-y-4 text-base">
+                        
+                        <div class="riddle-item border-green-400 border-l-4">
+                            <span class="riddle-name text-green-700">CURT:</span>
+                            <span class="riddle-text text-gray-700">Sóc la <span class="key-term">Corxera</span>.</span>
+                        </div>
+                        
+                        <div class="riddle-item border-blue-400 border-l-4">
+                            <span class="riddle-name text-blue-700">LLARG:</span>
+                            <span class="riddle-text text-gray-700">Sóc la <span class="key-term">Negra</span>.</span>
+                        </div>
+                        
+                        <div class="riddle-item border-red-400 border-l-4">
+                            <span class="riddle-name text-red-700">PAUSA:</span>
+                            <span class="riddle-text text-gray-700">Sóc el <span class="key-term">Silenci de Negra</span>.</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>
